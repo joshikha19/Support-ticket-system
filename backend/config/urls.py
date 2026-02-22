@@ -1,0 +1,11 @@
+"""
+Root URL configuration for the Support Ticket System.
+"""
+from django.contrib import admin
+from django.urls import path, include
+
+urlpatterns = [
+    path("admin/", admin.site.urls),
+    path("api/auth/", include("accounts.urls")),
+    path("api/", include("tickets.urls")),
+]

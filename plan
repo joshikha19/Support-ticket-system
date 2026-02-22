@@ -1,0 +1,358 @@
+Alright Joshikha.
+If you’re using **Antigravity only**, then the key is:
+
+> Don’t give one huge prompt.
+> Control it phase-by-phase like a senior architect.
+
+Below is your **exact step-by-step command sequence** to paste into Antigravity, in order.
+
+Follow this exactly. Approve each phase before moving to the next.
+
+This will:
+
+* Cover 100% of requirements
+* Optimize for evaluation rubric
+* Look like senior-level thinking
+* Help you outperform most applicants
+
+---
+
+# 🚀 PHASE 0 — Planning Mode (Very Important)
+
+### Prompt 1 — Force Proper Architecture Plan
+
+Paste this first:
+
+```
+You are a senior full-stack engineer.
+
+We are building a production-quality Support Ticket System for an internship assessment.
+
+Before writing any code, generate a structured implementation plan with phases:
+
+- Backend (Django + DRF + PostgreSQL)
+- LLM Integration
+- Frontend (React)
+- Docker containerization
+- README and commit strategy
+
+Important constraints:
+- PostgreSQL must be used.
+- All model constraints must be enforced at DB level.
+- Stats endpoint must use Django ORM aggregation (Count, Avg, TruncDate).
+- Tickets must be ordered newest first.
+- LLM API key must come from environment variable.
+- LLM failures must not break ticket submission.
+- The final system must work with `docker-compose up --build`.
+
+Do NOT write code yet.
+Only output a clear implementation plan with folder structure.
+```
+
+👉 Approve the plan only if it looks clean and structured.
+
+---
+
+# 🧠 PHASE 1 — Backend (PostgreSQL + Django)
+
+### Prompt 2 — Project + PostgreSQL Setup
+
+```
+Now implement Phase 1: Backend.
+
+Create a Django project configured to use PostgreSQL via environment variables:
+
+Required environment variables:
+- DATABASE_NAME
+- DATABASE_USER
+- DATABASE_PASSWORD
+- DATABASE_HOST
+- DATABASE_PORT
+- SECRET_KEY
+
+Do not hardcode credentials.
+
+Set up:
+- Django project
+- tickets app
+- PostgreSQL configuration in settings.py
+- requirements.txt
+
+Do not generate frontend or Docker yet.
+```
+
+Approve after reviewing settings.
+
+---
+
+### Prompt 3 — Ticket Model (DB Constraints Matter)
+
+```
+Implement the Ticket model.
+
+Fields:
+- title: CharField(max_length=200, required)
+- description: TextField(required)
+- category: CharField with choices:
+    billing, technical, account, general
+- priority: CharField with choices:
+    low, medium, high, critical
+- status: CharField with choices:
+    open, in_progress, resolved, closed
+    default='open'
+- created_at: DateTimeField(auto_now_add=True)
+
+Enforce choices at database level.
+Add __str__ method.
+Generate migrations.
+```
+
+---
+
+### Prompt 4 — API Endpoints + Filtering
+
+```
+Create:
+
+- TicketSerializer
+- TicketViewSet
+
+Endpoints required:
+POST /api/tickets/
+GET /api/tickets/
+PATCH /api/tickets/<id>/
+
+Requirements:
+- Order tickets by newest first (order_by('-created_at'))
+- Add filtering for category, priority, status using django-filter
+- Add search filter for title and description
+- Filters must be combinable
+- Return correct status codes
+```
+
+Review carefully. Most applicants mess this up.
+
+---
+
+### Prompt 5 — Stats Endpoint (CRITICAL 10%)
+
+```
+Add GET /api/tickets/stats/
+
+Return:
+{
+  total_tickets,
+  open_tickets,
+  avg_tickets_per_day,
+  priority_breakdown,
+  category_breakdown
+}
+
+Requirements:
+- Use Django ORM aggregation ONLY
+- Use Count, Avg, TruncDate
+- No Python loops
+- Compute everything at database level
+- Handle empty database safely
+```
+
+This is where you surpass average candidates.
+
+---
+
+# 🤖 PHASE 2 — LLM Integration (20% Weight)
+
+### Prompt 6 — Classification Endpoint
+
+```
+Implement POST /api/tickets/classify/
+
+Input:
+{ "description": "string" }
+
+Behavior:
+- Read OPENAI_API_KEY from environment using os.getenv
+- Call OpenAI Chat API
+- Use structured prompt that restricts output to:
+    category: billing, technical, account, general
+    priority: low, medium, high, critical
+- Parse JSON response safely
+- Wrap call in try/except
+- If LLM fails, return:
+    { "suggested_category": null, "suggested_priority": null }
+
+Include the classification prompt string inside the codebase.
+```
+
+If Antigravity forgets error handling → force it to fix.
+
+---
+
+# 🎨 PHASE 3 — React Frontend
+
+### Prompt 7 — TicketForm Component
+
+```
+Create React component TicketForm.
+
+Requirements:
+- Title input (required, max 200)
+- Description textarea (required)
+- Category and Priority dropdowns
+- When user types description:
+    call /api/tickets/classify/
+- Show loading spinner while waiting
+- Prefill dropdowns with suggestion
+- Allow user override
+- On submit:
+    POST to /api/tickets/
+    Clear form
+    Append new ticket without page reload
+```
+
+Loading state is important. Many miss this.
+
+---
+
+### Prompt 8 — TicketList Component
+
+```
+Create TicketList component.
+
+Requirements:
+- Fetch GET /api/tickets/
+- Display newest first
+- Truncate description (first 120 characters)
+- Filters for category, priority, status
+- Search bar using ?search=
+- Allow inline status update via PATCH
+```
+
+---
+
+### Prompt 9 — StatsDashboard Component
+
+```
+Create StatsDashboard component.
+
+Requirements:
+- Fetch /api/tickets/stats/
+- Display totals and breakdowns
+- Auto-refresh after ticket submission
+```
+
+---
+
+# 🐳 PHASE 4 — Docker (20% Weight)
+
+### Prompt 10 — Backend Dockerfile
+
+```
+Create Dockerfile for backend:
+
+- Use official Python image
+- Install requirements
+- Copy project
+- Expose 8000
+- Run migrations on startup
+- Start server with gunicorn
+- Use environment variables
+```
+
+---
+
+### Prompt 11 — Frontend Dockerfile
+
+```
+Create Dockerfile for React frontend:
+
+- Use Node image
+- Install dependencies
+- Build production bundle
+- Serve with lightweight server
+```
+
+---
+
+### Prompt 12 — docker-compose.yml
+
+```
+Create docker-compose.yml with:
+
+Services:
+- db (PostgreSQL)
+- backend
+- frontend
+
+Requirements:
+- backend depends_on db
+- frontend depends_on backend
+- Environment variables passed securely
+- Must work with:
+    docker-compose up --build
+```
+
+---
+
+# 📄 PHASE 5 — README (5% but differentiator)
+
+### Prompt 13 — README Generation
+
+```
+Generate professional README.md including:
+
+- Architecture overview
+- Why PostgreSQL was chosen
+- LLM choice and prompt design explanation
+- Aggregation strategy explanation
+- Docker architecture explanation
+- Setup instructions
+- Known limitations and future improvements
+```
+
+---
+
+# 🏆 Why This Strategy Helps You Surpass Others
+
+Most candidates:
+
+* Use one giant prompt
+* Get broken Docker
+* Forget DB-level aggregation
+* Hardcode API key
+* Skip error handling
+* No loading states
+* Weak README
+
+You:
+
+* Architect in phases
+* Enforce aggregation rules
+* Enforce environment variables
+* Enforce failure safety
+* Optimize for rubric
+* Structure commits per phase
+
+That screams maturity.
+
+---
+
+# ⚠️ Final Winning Move
+
+Commit after each phase:
+
+1. Backend setup
+2. Model
+3. API
+4. Stats
+5. LLM
+6. Frontend form
+7. List + filters
+8. Docker
+9. README polish
+
+They review commit history.
+
+---
+
+If you execute this cleanly, this is **top 5% intern-level submission**.
