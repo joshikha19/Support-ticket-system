@@ -16,21 +16,22 @@ A production-quality support ticket management system with AI-powered classifica
 ┌──────────────────────────────────────────────────┐
 │                   Frontend                        │
 │              React + Vite (Nginx)                 │
-│   TicketForm │ TicketList │ StatsDashboard         │
+│  LoginPage │ TicketForm │ TicketList │ Dashboard   │
 └───────────┬──────────────────────────────────────┘
             │  HTTP /api/*
 ┌───────────▼──────────────────────────────────────┐
 │                   Backend                         │
 │           Django REST Framework + Gunicorn         │
-│   ┌────────────┐  ┌───────────┐  ┌───────────┐   │
-│   │ Tickets API│  │Stats (ORM)│  │ LLM Classify│  │
-│   └─────┬──────┘  └─────┬─────┘  └─────┬──────┘  │
-└─────────┼────────────────┼──────────────┼────────┘
-          │                │              │
-┌─────────▼────────────────▼──────┐  ┌────▼──────┐
-│        PostgreSQL 15            │  │ OpenAI API│
-│  (CheckConstraints enforced)    │  │ (optional)│
-└─────────────────────────────────┘  └───────────┘
+│   ┌──────────┐  ┌────────────┐  ┌───────────┐    │
+│   │ Auth API │  │ Tickets API│  │LLM Classify│   │
+│   │  (JWT)   │  │Stats (ORM) │  │ (OpenAI)   │   │
+│   └────┬─────┘  └─────┬──────┘  └─────┬──────┘   │
+└────────┼──────────────┼───────────────┼──────────┘
+         │              │               │
+┌────────▼──────────────▼──────┐  ┌─────▼──────┐
+│        PostgreSQL 15         │  │ OpenAI API │
+│  (CheckConstraints enforced) │  │ (optional) │
+└──────────────────────────────┘  └────────────┘
 ```
 
 ## Tech Stack & Justifications
@@ -102,11 +103,17 @@ docker-compose up --build
 
 | Method | Endpoint | Description |
 |---|---|---|
+| `POST` | `/api/auth/register/` | Register new user (returns JWT) |
+| `POST` | `/api/auth/login/` | Login (returns access + refresh tokens) |
+| `POST` | `/api/auth/refresh/` | Refresh expired access token |
+| `GET` | `/api/auth/me/` | Get current user profile |
 | `POST` | `/api/tickets/` | Create a new ticket |
 | `GET` | `/api/tickets/` | List tickets (newest first) |
 | `PATCH` | `/api/tickets/<id>/` | Update ticket fields |
 | `GET` | `/api/tickets/stats/` | Aggregated statistics |
 | `POST` | `/api/tickets/classify/` | LLM classification |
+
+> All ticket endpoints require JWT authentication (`Authorization: Bearer <token>`).
 
 ### Filtering & Search
 ```
@@ -130,6 +137,7 @@ All filters are combinable.
 
 ## Frontend Features
 
+- **Login / Register**: Two-panel auth page with JWT-based authentication, auto-login after registration, session persistence via localStorage
 - **TicketForm**: Auto-classifies description via LLM with loading spinner, AI suggestion badges, user override
 - **TicketList**: Filters by category/priority/status, search bar, inline status updates via PATCH, skeleton loaders
 - **StatsDashboard**: Real-time totals, open rate, priority & category breakdowns, auto-refresh on ticket creation
@@ -138,7 +146,6 @@ All filters are combinable.
 
 ## Known Limitations & Future Improvements
 
-- **Authentication**: No user auth — all tickets are public. Could add Django auth + JWT.
 - **Pagination UI**: Backend supports pagination; frontend doesn't yet show pages.
 - **Real-time**: Uses polling (refresh key). Could upgrade to WebSockets.
 - **LLM cost**: Every description change triggers a classify call (debounced). Could add explicit "Classify" button.
@@ -154,5 +161,6 @@ All filters are combinable.
 4. Stats endpoint (ORM aggregation)
 5. LLM classification endpoint
 6. React frontend (form + list + dashboard)
-7. Docker containerization
-8. README documentation
+7. JWT Authentication (register, login, protected routes)
+8. Docker containerization
+9. README documentation

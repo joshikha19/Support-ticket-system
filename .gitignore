@@ -36,3 +36,6 @@ Thumbs.db
 
 # Docker
 postgres_data/
+
+# Archives
+*.zip
